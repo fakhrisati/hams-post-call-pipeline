@@ -1,0 +1,99 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hams-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: hams_pipeline
+      MYSQL_USER: hams_user
+      MYSQL_PASSWORD: hams_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  adminer:
+    image: adminer:4
+    container_name: hams-adminer
+    ports:
+      - "8011:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    container_name: hams-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  fake-service:
+    build:
+      context: ./fake-service
+    container_name: hams-fake-service
+    ports:
+      - "8083:8083"
+    environment:
+      SERVER_PORT: 8083
+      FAKE_MIN_DELAY_MS: 1000     # read by fake-service application.yml (fake.min-delay-ms)
+      FAKE_MAX_DELAY_MS: 20000    # read by fake-service application.yml (fake.max-delay-ms)
+      MAX_LLM_CONCURRENCY: 50
+      MAX_LLM_PER_MINUTE: 1000
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8083/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 20s
+
+  api-service:
+    build:
+      context: ./api-service
+    container_name: hams-api-service
+    ports:
+      - "8077:8077"
+    environment:
+      SERVER_PORT: 8077
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_pipeline?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: hams_user
+      SPRING_DATASOURCE_PASSWORD: hams_password
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  pipeline-service:
+    build:
+      context: ./pipelines-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_pipeline?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: hams_user
+      SPRING_DATASOURCE_PASSWORD: hams_password
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      FAKE_SERVICE_BASE_URL: http://fake-service:8083
+      LEASE_SECONDS: 60
+      MAX_LLM_CONCURRENCY: 50
+      MAX_LLM_PER_MINUTE: 1000
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fake-service:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
