@@ -1,0 +1,39 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: fake-service
+  threads:
+    virtual:
+      enabled: true 
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+fake:
+  # Provider: /transcribe, /llm/summarize, /llm/score
+  min-delay-ms: ${FAKE_MIN_DELAY_MS:1000}
+  max-delay-ms: ${FAKE_MAX_DELAY_MS:20000}
+  error-rate: ${FAKE_ERROR_RATE:0.03}              # 500 or 503
+  rate-limit-429-rate: ${FAKE_429_RATE:0.01}       # random 429 (reason INJECTED)
+  timeout-rate: ${FAKE_TIMEOUT_RATE:0.02}          # hangs for timeout-delay-ms, then 504
+  timeout-delay-ms: ${FAKE_TIMEOUT_DELAY_MS:30000}
+  enforce-provider-limits: ${FAKE_ENFORCE_PROVIDER_LIMITS:true}
+  max-in-flight: ${MAX_LLM_CONCURRENCY:50}         # over this: 429 (reason LIMIT_EXCEEDED)
+  max-per-minute: ${MAX_LLM_PER_MINUTE:1000}
+  # CRM and webhook receiver
+  side-effect-min-delay-ms: ${FAKE_SIDE_EFFECT_MIN_DELAY_MS:50}
+  side-effect-max-delay-ms: ${FAKE_SIDE_EFFECT_MAX_DELAY_MS:300}
+  slow-delay-ms: ${FAKE_SLOW_DELAY_MS:12000}
+  crm-error-rate: ${FAKE_CRM_ERROR_RATE:0.05}
+  crm-save-then-error-rate: ${FAKE_CRM_SAVE_THEN_ERROR_RATE:0.05}
+  crm-slow-rate: ${FAKE_CRM_SLOW_RATE:0.03}
+  webhook-error-rate: ${FAKE_WEBHOOK_ERROR_RATE:0.05}
+  webhook-slow-rate: ${FAKE_WEBHOOK_SLOW_RATE:0.03}
+  # CRM and webhook are down for downtime-duration-seconds out of every downtime-period-seconds (0 = never)
+  downtime-period-seconds: ${FAKE_DOWNTIME_PERIOD_SECONDS:0}
+  downtime-duration-seconds: ${FAKE_DOWNTIME_DURATION_SECONDS:0}
