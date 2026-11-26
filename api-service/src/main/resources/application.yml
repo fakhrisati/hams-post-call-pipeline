@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8077}
+spring:
+  application:
+    name: api-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/hams_pipeline?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:hams_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:hams_password}
+    hikari:
+      maximum-pool-size: 20
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # schema comes from db/init.sql
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+hams:
+  rescore-window-days: 30
