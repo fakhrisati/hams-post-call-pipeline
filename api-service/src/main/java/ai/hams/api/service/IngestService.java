@@ -1,12 +1,13 @@
 package ai.hams.api.service;
 
+import ai.hams.api.Controller.dto.CallEndedRequest;
+import ai.hams.api.Controller.dto.CallEndedResponse;
 import ai.hams.api.entity.CallEntity;
 import ai.hams.api.model.CallStatus;
 import ai.hams.api.model.StepStatus;
 import ai.hams.api.model.StepType;
 import ai.hams.api.repo.CallRepository;
-import ai.hams.api.web.dto.CallEndedRequest;
-import ai.hams.api.web.dto.CallEndedResponse;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

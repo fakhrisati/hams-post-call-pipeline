@@ -1,10 +1,11 @@
 package ai.hams.api.service;
 
+import ai.hams.api.Controller.dto.CallView;
+import ai.hams.api.Controller.dto.StepView;
 import ai.hams.api.entity.CallEntity;
 import ai.hams.api.model.CallStatus;
 import ai.hams.api.repo.CallRepository;
-import ai.hams.api.web.dto.CallView;
-import ai.hams.api.web.dto.StepView;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

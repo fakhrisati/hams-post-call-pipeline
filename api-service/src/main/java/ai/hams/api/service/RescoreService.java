@@ -1,11 +1,12 @@
 package ai.hams.api.service;
 
+import ai.hams.api.Controller.dto.RescoreResponse;
 import ai.hams.api.entity.CallEntity;
 import ai.hams.api.model.CallStatus;
 import ai.hams.api.model.StepStatus;
 import ai.hams.api.model.StepType;
 import ai.hams.api.repo.CallRepository;
-import ai.hams.api.web.dto.RescoreResponse;
+
 import java.time.Duration;
 import java.time.Instant;
 import org.slf4j.Logger;
