@@ -1,0 +1,59 @@
+server:
+  port: ${SERVER_PORT:8078}   
+spring:
+  application:
+    name: pipeline-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/hams_pipeline?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:hams_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:hams_password}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:30}
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # schema comes from db/init.sql
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+pipeline:
+  fake-service-base-url: ${FAKE_SERVICE_BASE_URL:http://localhost:8083}
+  lease-seconds: ${LEASE_SECONDS:60}
+  # worker threads per process
+  provider-workers: ${PROVIDER_WORKERS:50}
+  side-effect-workers: ${SIDE_EFFECT_WORKERS:50}
+  poll-idle-ms: 200
+  # retries: provider steps (TRANSCRIBE, SUMMARIZE, SCORE) and side-effect steps (CRM, WEBHOOK)
+  max-attempts: ${MAX_ATTEMPTS:5}
+  base-backoff-ms: ${BASE_BACKOFF_MS:2000}
+  max-backoff-ms: ${MAX_BACKOFF_MS:60000}
+  side-effect-max-attempts: ${SIDE_EFFECT_MAX_ATTEMPTS:8}
+  side-effect-base-backoff-ms: ${SIDE_EFFECT_BASE_BACKOFF_MS:5000}
+  side-effect-max-backoff-ms: ${SIDE_EFFECT_MAX_BACKOFF_MS:300000}
+  throttle-deadline-minutes: 180   # a step still getting 429 this long after it was created fails
+  # HTTP timeouts, below the lease
+  provider-timeout-ms: 25000
+  side-effect-timeout-ms: 10000
+  # background jobs
+  reaper-interval-ms: 5000
+  reconciler-interval-ms: 2000
+  llm:
+    max-concurrency: ${MAX_LLM_CONCURRENCY:50}
+    max-per-minute: ${MAX_LLM_PER_MINUTE:1000}
+    window-ms: 61000        # a little over a minute, so we never pass 1,000 per minute at the provider
+    permit-ttl-ms: 35000    # longer than provider-timeout-ms; frees the permit of a crashed worker
+    cooldown-ms: 1000       # pause after a 429
